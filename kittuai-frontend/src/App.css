@@ -1337,3 +1337,32 @@ body,
     background: transparent !important;
     color: #202123 !important;
 }
+
+/* FIX INLINE CODE VISIBILITY */
+.message-text code,
+.ai-message-text code,
+.message-content code {
+    background: #eeeeee !important;
+    color: #c7254e !important;
+    padding: 3px 6px !important;
+    border-radius: 5px !important;
+    font-weight: 600 !important;
+}
+
+/* FIX CODE BLOCK VISIBILITY */
+.message-text pre,
+.ai-message-text pre,
+.message-content pre {
+    background: #f5f5f5 !important;
+    color: #202123 !important;
+    padding: 14px !important;
+    border-radius: 10px !important;
+    overflow-x: auto !important;
+}
+
+.message-text pre code,
+.ai-message-text pre code,
+.message-content pre code {
+    background: transparent !important;
+    color: #202123 !important;
+}
