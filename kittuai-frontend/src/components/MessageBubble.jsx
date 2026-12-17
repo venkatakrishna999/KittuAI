@@ -5,7 +5,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 
-import "highlight.js/styles/github-dark.css";
+import "highlight.js/styles/github.css";
 
 function MessageBubble({ message }) {
     const isUser = message.role === "USER";
@@ -14,6 +14,7 @@ function MessageBubble({ message }) {
     const copyMessage = async () => {
         try {
             await navigator.clipboard.writeText(message.content || "");
+
             setCopied(true);
 
             setTimeout(() => {
@@ -27,23 +28,32 @@ function MessageBubble({ message }) {
     return (
         <div className={`message-row ${isUser ? "user-row" : "ai-row"}`}>
 
+            {/* Message Avatar */}
             <div className={`message-avatar ${isUser ? "user-avatar" : "ai-avatar"}`}>
                 {isUser ? <User size={18} /> : <Bot size={19} />}
             </div>
 
+            {/* Message Content */}
             <div className="message-content">
 
                 <div className="message-sender">
                     {isUser ? "You" : "KittuAI"}
                 </div>
 
-                <div className={`message-text ${isUser ? "user-message-text" : "ai-message-text"}`}>
+                <div
+                    className={`message-text ${
+                        isUser ? "user-message-text" : "ai-message-text"
+                    }`}
+                >
 
+                    {/* User Message */}
                     {isUser ? (
                         <div className="plain-message">
                             {message.content}
                         </div>
                     ) : (
+
+                        /* AI Markdown Response */
                         <>
                             <ReactMarkdown
                                 remarkPlugins={[remarkGfm]}
@@ -62,12 +72,15 @@ function MessageBubble({ message }) {
                                     code: ({ children, className, ...props }) => {
                                         const isBlock = Boolean(className);
 
-                                        return isBlock ? (
-                                            <code className={className} {...props}>
-                                                {children}
-                                            </code>
-                                        ) : (
-                                            <code className="inline-code" {...props}>
+                                        return (
+                                            <code
+                                                className={
+                                                    isBlock
+                                                        ? `code-highlight ${className}`
+                                                        : "inline-code"
+                                                }
+                                                {...props}
+                                            >
                                                 {children}
                                             </code>
                                         );
@@ -89,6 +102,7 @@ function MessageBubble({ message }) {
                                 {message.content || ""}
                             </ReactMarkdown>
 
+                            {/* Streaming Cursor */}
                             {message.streaming && (
                                 <span className="streaming-cursor">▍</span>
                             )}
@@ -97,6 +111,7 @@ function MessageBubble({ message }) {
 
                 </div>
 
+                {/* Copy AI Response */}
                 {!isUser && message.content && (
                     <button
                         className="copy-message-button"
@@ -104,8 +119,15 @@ function MessageBubble({ message }) {
                         title="Copy response"
                         type="button"
                     >
-                        {copied ? <Check size={14} /> : <Copy size={14} />}
-                        <span>{copied ? "Copied" : "Copy"}</span>
+                        {copied ? (
+                            <Check size={14} />
+                        ) : (
+                            <Copy size={14} />
+                        )}
+
+                        <span>
+                            {copied ? "Copied" : "Copy"}
+                        </span>
                     </button>
                 )}
 
