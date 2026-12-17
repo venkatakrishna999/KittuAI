@@ -1,3 +1,4 @@
+
 package com.kittuai.kittuai_backend.service.impl;
 
 import java.time.LocalDateTime;
@@ -5,6 +6,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +25,7 @@ import com.kittuai.kittuai_backend.entity.Conversation;
 import com.kittuai.kittuai_backend.entity.Message;
 import com.kittuai.kittuai_backend.entity.User;
 
+import com.kittuai.kittuai_backend.enums.AIProvider;
 import com.kittuai.kittuai_backend.enums.MessageRole;
 
 import com.kittuai.kittuai_backend.repository.ConversationRepository;
@@ -44,6 +47,36 @@ public class ChatServiceImpl implements ChatService {
 
     private final AIService aiService;
 
+    // AI provider override from environment configuration
+    @Value("${app.ai.provider:}")
+    private String configuredProvider;
+
+    // ==========================================
+    // GET EFFECTIVE AI PROVIDER
+    // ==========================================
+
+    private AIProvider getEffectiveProvider(AIProvider savedProvider) {
+
+        // If no environment provider is configured,
+        // use the provider saved in the conversation.
+        if (configuredProvider == null || configuredProvider.isBlank()) {
+            return savedProvider;
+        }
+
+        try {
+
+            return AIProvider.valueOf(
+                    configuredProvider.trim().toUpperCase()
+            );
+
+        } catch (IllegalArgumentException exception) {
+
+            throw new IllegalStateException(
+                    "Invalid AI provider configured: " + configuredProvider
+            );
+        }
+    }
+
     // ==========================================
     // CREATE CONVERSATION
     // ==========================================
@@ -59,7 +92,9 @@ public class ChatServiceImpl implements ChatService {
 
         conversation.setTitle(request.title());
 
-        conversation.setProvider(request.provider());
+        conversation.setProvider(
+                getEffectiveProvider(request.provider())
+        );
 
         conversation.setUser(user);
 
@@ -154,9 +189,12 @@ public class ChatServiceImpl implements ChatService {
 
         Message savedUserMessage = messageRepository.save(userMessage);
 
-        // Generate AI response
+        // Generate AI response using effective provider
+        AIProvider provider =
+                getEffectiveProvider(conversation.getProvider());
+
         String aiReply = aiService.generateResponse(
-                conversation.getProvider(),
+                provider,
                 history
         );
 
@@ -235,8 +273,13 @@ public class ChatServiceImpl implements ChatService {
         // Collect the complete AI response while streaming
         StringBuilder fullResponse = new StringBuilder();
 
+        // Select effective provider
+        AIProvider provider =
+                getEffectiveProvider(conversation.getProvider());
+
+        // Generate streaming response
         aiService.generateStreamingResponse(
-                conversation.getProvider(),
+                provider,
                 history,
                 chunk -> {
                     fullResponse.append(chunk);
@@ -314,7 +357,7 @@ public class ChatServiceImpl implements ChatService {
         return new ConversationResponse(
                 conversation.getId(),
                 conversation.getTitle(),
-                conversation.getProvider(),
+                getEffectiveProvider(conversation.getProvider()),
                 conversation.getCreatedAt(),
                 conversation.getUpdatedAt()
         );
