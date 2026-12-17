@@ -1179,3 +1179,129 @@ body,
 .chat-input-wrapper {
     flex-shrink: 0;
 }
+
+
+/* =========================================
+   CHATGPT-STYLE MESSAGE ALIGNMENT
+   User messages: RIGHT
+   KittuAI responses: LEFT
+========================================= */
+
+.messages-container {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.message-row {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* User question aligned to the right */
+.message-row.user-row {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+    align-self: flex-end;
+    width: fit-content;
+    max-width: 85%;
+    margin: 12px 0 12px auto;
+    padding: 14px 18px;
+    background: #f1f1f1 !important;
+    border: 1px solid #e5e5e5;
+    border-radius: 18px;
+    gap: 10px;
+}
+
+.user-row .message-content {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.user-row .message-sender {
+    text-align: right;
+}
+
+.user-row .message-text {
+    text-align: left;
+}
+
+/* AI response stays on the left and uses the full chat width */
+.message-row.ai-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    width: 100%;
+    max-width: 100%;
+    margin: 8px 0;
+    padding: 18px 12px;
+    background: #ffffff !important;
+    border: none;
+    border-radius: 12px;
+}
+
+.ai-row .message-content {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Keep long code blocks and tables inside the message */
+.message-content,
+.message-text,
+.ai-message-text {
+    min-width: 0;
+    max-width: 100%;
+}
+
+@media (max-width: 768px) {
+    .message-row.user-row {
+        max-width: 92%;
+        padding: 12px 14px;
+    }
+
+    .message-row.ai-row {
+        padding: 14px 4px;
+    }
+}
+
+/* FORCE USER QUESTIONS TO RIGHT SIDE */
+
+.messages-container .message-row.user-row {
+    display: flex !important;
+    flex-direction: row-reverse !important;
+    justify-content: flex-start !important;
+    width: fit-content !important;
+    max-width: 85% !important;
+    margin-left: auto !important;
+    margin-right: 0 !important;
+    align-self: flex-end !important;
+    text-align: right !important;
+    background: #f1f1f1 !important;
+    border-radius: 18px !important;
+    padding: 14px 18px !important;
+}
+
+.messages-container .user-row .message-content {
+    flex: 0 1 auto !important;
+    text-align: right !important;
+}
+
+.messages-container .user-row .message-sender {
+    text-align: right !important;
+}
+
+.messages-container .user-row .message-text {
+    text-align: left !important;
+}
+
+/* AI ANSWERS STAY LEFT */
+
+.messages-container .message-row.ai-row {
+    display: flex !important;
+    flex-direction: row !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: auto !important;
+    background: transparent !important;
+}
