@@ -66,22 +66,18 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
-                // Allow asynchronous SSE response dispatches
                 .dispatcherTypeMatchers(
                     DispatcherType.ASYNC,
                     DispatcherType.ERROR
                 ).permitAll()
 
-                // Allow CORS preflight requests
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                // Public endpoints
                 .requestMatchers(
                     "/api/auth/**",
                     "/api/health"
                 ).permitAll()
 
-                // All other endpoints require authentication
                 .anyRequest().authenticated()
             )
 
@@ -101,7 +97,8 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(
             List.of(
                 "http://localhost:5173",
-                "http://localhost:5174"
+                "http://localhost:5174",
+                "https://kittu-ai-olive.vercel.app"
             )
         );
 
