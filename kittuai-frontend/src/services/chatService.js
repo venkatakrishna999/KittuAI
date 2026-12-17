@@ -45,7 +45,7 @@ export const streamMessage = async (
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-            `http://localhost:3333/api/chat/conversations/${conversationId}/messages/stream`,
+            `${api.defaults.baseURL}/chat/conversations/${conversationId}/messages/stream`,
             {
                 method: "POST",
                 headers: {
@@ -61,7 +61,9 @@ export const streamMessage = async (
 
         if (!response.ok) {
             const errorText = await response.text();
-            throw new Error(errorText || `HTTP error: ${response.status}`);
+            throw new Error(
+                errorText || `HTTP error: ${response.status}`
+            );
         }
 
         if (!response.body) {
@@ -84,8 +86,6 @@ export const streamMessage = async (
                 } else if (line.startsWith("data:")) {
                     let value = line.slice(5);
 
-                    // Remove only the SSE separator space.
-                    // Do NOT trim the actual streamed content.
                     if (value.startsWith(" ")) {
                         value = value.slice(1);
                     }
@@ -115,7 +115,6 @@ export const streamMessage = async (
             }
 
             buffer += decoder.decode(value, { stream: true });
-
             buffer = buffer.replace(/\r\n/g, "\n");
 
             let boundary;
@@ -130,7 +129,6 @@ export const streamMessage = async (
             }
         }
 
-        // Process any remaining event.
         if (buffer.trim()) {
             processEvent(buffer);
         }
