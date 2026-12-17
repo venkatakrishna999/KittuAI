@@ -313,6 +313,7 @@ function Dashboard() {
                     onSelectConversation={handleSelectConversation}
                     onDeleteConversation={handleDeleteConversation}
                     onLogout={handleLogout}
+                    onClose={() => setSidebarOpen(false)}
                 />
 
             </div>
