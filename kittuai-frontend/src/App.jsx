@@ -7,34 +7,67 @@ import Dashboard from "./pages/Dashboard";
 import "./App.css";
 
 function ProtectedRoute({ children }) {
-  const token = localStorage.getItem("token");
+    const token = localStorage.getItem("token");
 
-  return token ? children : <Navigate to="/login" replace />;
+    return token ? children : <Navigate to="/login" replace />;
+}
+
+function PublicRoute({ children }) {
+    const token = localStorage.getItem("token");
+
+    return token ? <Navigate to="/chat" replace /> : children;
 }
 
 function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Navigate to="/login" replace />} />
 
-        <Route path="/login" element={<Login />} />
+    const token = localStorage.getItem("token");
 
-        <Route path="/register" element={<Register />} />
+    return (
+        <BrowserRouter>
+            <Routes>
 
-        <Route
-          path="/chat"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
+                <Route
+                    path="/"
+                    element={
+                        <Navigate
+                            to={token ? "/chat" : "/register"}
+                            replace
+                        />
+                    }
+                />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </BrowserRouter>
-  );
+                <Route
+                    path="/login"
+                    element={
+                        <PublicRoute>
+                            <Login />
+                        </PublicRoute>
+                    }
+                />
+
+                <Route
+                    path="/register"
+                    element={
+                        <PublicRoute>
+                            <Register />
+                        </PublicRoute>
+                    }
+                />
+
+                <Route
+                    path="/chat"
+                    element={
+                        <ProtectedRoute>
+                            <Dashboard />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route path="*" element={<Navigate to="/" replace />} />
+
+            </Routes>
+        </BrowserRouter>
+    );
 }
 
 export default App;
