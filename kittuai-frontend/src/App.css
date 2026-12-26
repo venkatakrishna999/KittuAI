@@ -1316,7 +1316,7 @@ body,
     padding: 3px 7px !important;
     border-radius: 5px !important;
     font-family: Consolas, monospace !important;
-    font-weight: 600 !important;
+    font-weight: 400 !important;
 }
 
 /* FIX: CODE BLOCK VISIBILITY */
