@@ -1,27 +1,29 @@
 import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Preferences } from "@capacitor/preferences";
+import { Capacitor } from "@capacitor/core";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
+import Download from "./pages/Download";
 
 import "./App.css";
 
 function ProtectedRoute({ children }) {
     const token = localStorage.getItem("token");
-
     return token ? children : <Navigate to="/login" replace />;
 }
 
 function PublicRoute({ children }) {
     const token = localStorage.getItem("token");
-
     return token ? <Navigate to="/chat" replace /> : children;
 }
 
 function App() {
     const [initialized, setInitialized] = useState(false);
+
+    const isNativeApp = Capacitor.isNativePlatform();
 
     useEffect(() => {
         const restoreSession = async () => {
@@ -32,13 +34,8 @@ function App() {
                 const { value: savedUser } =
                     await Preferences.get({ key: "user" });
 
-                if (savedToken) {
-                    localStorage.setItem("token", savedToken);
-                }
-
-                if (savedUser) {
-                    localStorage.setItem("user", savedUser);
-                }
+                if (savedToken) localStorage.setItem("token", savedToken);
+                if (savedUser) localStorage.setItem("user", savedUser);
             } catch (error) {
                 console.error("Session restoration failed:", error);
             } finally {
@@ -49,50 +46,33 @@ function App() {
         restoreSession();
     }, []);
 
-    if (!initialized) {
-        return <div>Loading KittuAI...</div>;
-    }
+    if (!initialized) return <div>Loading KittuAI...</div>;
 
-    const token = localStorage.getItem("token");
+    const homePage = isNativeApp
+        ? (localStorage.getItem("token")
+            ? <Navigate to="/chat" replace />
+            : <Navigate to="/register" replace />)
+        : <Download />;
 
     return (
         <BrowserRouter>
             <Routes>
-                <Route
-                    path="/"
-                    element={
-                        <Navigate
-                            to={token ? "/chat" : "/register"}
-                            replace
-                        />
-                    }
-                />
+                <Route path="/" element={homePage} />
+                <Route path="/download" element={<Download />} />
 
                 <Route
                     path="/login"
-                    element={
-                        <PublicRoute>
-                            <Login />
-                        </PublicRoute>
-                    }
+                    element={<PublicRoute><Login /></PublicRoute>}
                 />
 
                 <Route
                     path="/register"
-                    element={
-                        <PublicRoute>
-                            <Register />
-                        </PublicRoute>
-                    }
+                    element={<PublicRoute><Register /></PublicRoute>}
                 />
 
                 <Route
                     path="/chat"
-                    element={
-                        <ProtectedRoute>
-                            <Dashboard />
-                        </ProtectedRoute>
-                    }
+                    element={<ProtectedRoute><Dashboard /></ProtectedRoute>}
                 />
 
                 <Route path="*" element={<Navigate to="/" replace />} />
