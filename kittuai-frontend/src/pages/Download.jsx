@@ -2,7 +2,7 @@ import { Download as DownloadIcon, Bot, ShieldCheck, MessageSquare } from "lucid
 import "./Download.css";
 
 function Download() {
-    const apkUrl = "https://github.com/venkatakrishna999/KittuAI/releases/download/v1.0.0/app-release.apk";
+    const apkUrl = "https://github.com/venkatakrishna999/KittuAI/releases/download/v1.0.1/app-release.apk";
 
     return (
         <div className="download-page">
@@ -34,7 +34,7 @@ function Download() {
                 </a>
 
                 <span className="download-version">
-                    Version 1.0.0 · Android · Free
+                    Version 1.0.1 · Android · Free
                 </span>
 
                 <div className="download-features">
