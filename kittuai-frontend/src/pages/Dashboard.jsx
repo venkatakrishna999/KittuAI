@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-
+import { logoutUser } from "../services/authService";
 import Sidebar from "../components/Sidebar";
 import Header from "../components/Header";
 import ChatWindow from "../components/ChatWindow";
@@ -264,18 +264,22 @@ function Dashboard() {
         }
     };
 
-    // ==========================================
-    // LOGOUT
-    // ==========================================
+   // ==========================================
+// LOGOUT
+// ==========================================
 
-    const handleLogout = () => {
-
+const handleLogout = async () => {
+    try {
+        await logoutUser();
+    } catch (error) {
+        console.error("Logout error:", error);
+    } finally {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
 
-        window.location.href = "/login";
-
-    };
+        window.location.replace("/login");
+    }
+};
 
     // ==========================================
     // DASHBOARD UI
