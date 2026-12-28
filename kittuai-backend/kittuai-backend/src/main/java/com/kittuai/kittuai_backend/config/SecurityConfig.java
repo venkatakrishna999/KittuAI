@@ -1,8 +1,6 @@
-
 package com.kittuai.kittuai_backend.config;
 
 import jakarta.servlet.DispatcherType;
-
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.context.annotation.Bean;
@@ -96,6 +94,9 @@ public class SecurityConfig {
 
         configuration.setAllowedOrigins(
             List.of(
+                "http://localhost",
+                "https://localhost",
+                "capacitor://localhost",
                 "http://localhost:5173",
                 "http://localhost:5174",
                 "https://kittu-ai-olive.vercel.app"
@@ -107,7 +108,7 @@ public class SecurityConfig {
         );
 
         configuration.setAllowedHeaders(
-            List.of("Authorization", "Content-Type", "Accept")
+            List.of("*")
         );
 
         configuration.setExposedHeaders(

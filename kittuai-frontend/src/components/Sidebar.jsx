@@ -13,30 +13,43 @@ function Sidebar({
     onNewChat,
     onSelectConversation,
     onDeleteConversation,
-    onLogout
+    onLogout,
+    onClose
 }) {
 
     return (
         <aside className="sidebar">
 
             <div className="sidebar-header">
+
                 <div className="brand">
                     <Bot size={30} />
                     <span>KittuAI</span>
                 </div>
 
-                <button className="icon-button" title="Close sidebar">
+                <button
+                    className="icon-button"
+                    title="Close sidebar"
+                    onClick={onClose}
+                >
                     <PanelLeftClose size={20} />
                 </button>
+
             </div>
 
-            <button className="new-chat-button" onClick={onNewChat}>
+            <button
+                className="new-chat-button"
+                onClick={onNewChat}
+            >
                 <Plus size={19} />
                 <span>New Chat</span>
             </button>
 
             <div className="history-section">
-                <p className="history-title">YOUR CONVERSATIONS</p>
+
+                <p className="history-title">
+                    YOUR CONVERSATIONS
+                </p>
 
                 {conversations.map((conversation) => (
 
@@ -48,6 +61,7 @@ function Sidebar({
                                 : ""
                         }`}
                     >
+
                         <button
                             className="history-select"
                             onClick={() =>
@@ -55,6 +69,7 @@ function Sidebar({
                             }
                         >
                             <MessageSquare size={17} />
+
                             <span>{conversation.title}</span>
                         </button>
 
@@ -81,10 +96,12 @@ function Sidebar({
             </div>
 
             <div className="sidebar-footer">
+
                 <button onClick={onLogout}>
                     <LogOut size={18} />
                     <span>Logout</span>
                 </button>
+
             </div>
 
         </aside>
